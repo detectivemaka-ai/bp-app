@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ความดัน">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121014" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>บันทึกความดัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and clinical, for one person checking their own numbers
+   IDEA a home blood-pressure log card: big readout, a coloured category scale like the chart on a clinic wall
+   PICTURE the latest reading on a zone scale, then a trend of each reading as a sys-dia bar over zone bands
+   COLOUR pure white, deep ink, crimson pulse accent; category greens to reds carry meaning
+   TYPE Anuphan display + IBM Plex Sans Thai text
+   LAYOUT laptop: readout+scale left, entry form right, then averages, chart, history; phone: readout, form, chart, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121014);--ink:light-dark(#1d1820,#f2eef3);--mute:light-dark(#6b6370,#a79fab);--line:light-dark(#e7e2e8,#2d2830);--panel:light-dark(#faf7f9,#1b171d);--acc:light-dark(#c2153f,#ff5a7d);--accbg:light-dark(#fbe7ec,#3a1520);
+--c0:light-dark(#1f9d55,#4cd38a);--c1:light-dark(#5aa832,#8fd36a);--c2:light-dark(#d29a00,#f2c94c);--c3:light-dark(#e2701b,#ff9a4d);--c4:light-dark(#d23b2a,#ff6a5a);--c5:light-dark(#8e1030,#ff4d7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top,0px));padding-bottom:max(clamp(20px,3vw,40px),env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,.big{font-family:Anuphan,"IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,42px);font-weight:700}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.hero{display:flex;flex-direction:column;gap:14px}
+.read{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font-size:clamp(64px,10vw,104px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.45em;color:var(--mute);font-weight:600}
+.pulse{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:600;white-space:nowrap}
+.pulse svg{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.pulse svg{animation:beat 1.1s infinite}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:600;color:#fff;font-size:15px;width:fit-content}
+.scale{position:relative;margin-top:8px}
+.zones{display:flex;height:16px;border-radius:9px;overflow:hidden}
+.zones i{flex:1}
+.zl{display:flex;font-size:12.5px;color:var(--mute);margin-top:6px}
+.zl span{flex:1;text-align:center;line-height:1.25}
+.ptr{position:absolute;top:-6px;width:4px;height:28px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .5s}
+.ptr::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.when{color:var(--mute);font-size:14px}
+.advice{font-size:15px;border-left:3px solid var(--line);padding-left:12px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.num{font-family:Anuphan,sans-serif;font-size:26px;font-weight:600;text-align:center;padding:8px}
+.span3{grid-column:1/-1}
+.span2{grid-column:span 2}
+@media(max-width:420px){.span2{grid-column:1/-1}}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--mute)}
+.btn{display:inline-flex;align-items:center;font-weight:600;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;text-decoration:none}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;flex:1}
+button.pri:hover{filter:brightness(1.08)}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+.err{color:var(--c4);font-size:14px;min-height:1.2em;grid-column:1/-1;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:24px 0}
+.stat{border-top:2px solid var(--ink);padding-top:10px}
+.stat b{display:block;font-family:Anuphan,sans-serif;font-size:30px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px;padding:6px 14px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:12.5px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;border-top:2px dashed var(--mute);vertical-align:middle;margin-right:6px}
+.hist{margin-top:24px}
+.day{font-weight:600;font-size:14px;color:var(--mute);margin:16px 0 6px}
+.row{display:grid;grid-template-columns:6px max-content minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row .bar{align-self:stretch;border-radius:3px}
+.row .v{font-family:Anuphan,sans-serif;font-size:22px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .meta{font-size:14px;color:var(--mute);line-height:1.35}
+.row .meta b{color:var(--ink);font-weight:500}
+.row .act{display:flex;gap:6px}
+.row .act button{min-height:38px;padding:6px 10px;font-size:14px;font-weight:500}
+.row .act .del{color:var(--c4)}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin-top:28px;line-height:1.6}
+.store{font-size:13px;color:var(--mute)}
+.more{display:block;margin:16px auto 0}
+@media(max-width:520px){.zl{display:none}}
+.backup{margin-top:24px}
+.backup p{margin:0 0 12px;font-size:15px}
+.backup .btns button{flex:1 1 12em}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.warn{background:var(--accbg);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.install{background:var(--accbg);border:1px solid var(--acc);border-radius:18px;padding:14px 16px;margin-bottom:20px;font-size:15px;display:flex;gap:12px;align-items:flex-start}
+.install b{color:var(--acc)}
+.install button{min-height:36px;padding:4px 12px;font-size:14px;margin-left:auto;flex:none}
+.share{display:inline-block;vertical-align:-3px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9;max-width:calc(100% - 32px);text-align:center}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="install" id="install" hidden><div id="installText"></div><button type="button" id="installX" aria-label="ปิด">ปิด</button></div>
+  <div class="top">
+    <div><h1>บันทึกความดัน</h1><div class="sub" id="countline">ยังไม่มีบันทึก</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card hero" aria-live="polite">
+      <div class="when" id="lastWhen">ค่าล่าสุด</div>
+      <div class="read"><div class="big" id="lastVal">–/–<small> mmHg</small></div><div class="pulse" id="lastPulse" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.5h2c.8-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><span></span></div></div>
+      <div class="chip" id="lastChip" style="background:var(--mute)">ยังไม่มีข้อมูล</div>
+      <div class="scale"><div class="zones" id="zones"></div><div class="ptr" id="ptr" hidden></div><div class="zl" id="zl"></div></div>
+      <div class="advice" id="advice">กรอกค่าความดันครั้งแรกในช่อง "บันทึกค่าใหม่" ระบบจะจัดระดับและแสดงสีให้อัตโนมัติ</div>
+    </section>
+
+    <section class="card">
+      <h2 id="formTitle">บันทึกค่าใหม่</h2>
+      <form id="f" novalidate>
+        <label>ตัวบน (SYS)<input class="num" id="sys" inputmode="numeric" placeholder="120" maxlength="3" autocomplete="off"></label>
+        <label>ตัวล่าง (DIA)<input class="num" id="dia" inputmode="numeric" placeholder="80" maxlength="3" autocomplete="off"></label>
+        <label>ชีพจร<input class="num" id="pul" inputmode="numeric" placeholder="72" maxlength="3" autocomplete="off"></label>
+        <label class="span3">วันและเวลา<input type="datetime-local" id="dt"></label>
+        <label class="span3">หมายเหตุ<input id="note" placeholder="เช่น หลังตื่นนอน, ก่อนกินยา, แขนซ้าย" maxlength="120"></label>
+        <p class="err" id="err"></p>
+        <div class="btns span3"><button class="pri" type="submit" id="save">บันทึก</button><button type="button" id="cancel" hidden>ยกเลิก</button></div>
+      </form>
+      <div class="store" id="store">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน</div>
+    </section>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card">
+    <div class="chead"><h2 style="margin:0">แนวโน้ม</h2>
+      <div class="seg" id="range"><button type="button" data-d="7" aria-pressed="false">7 วัน</button><button type="button" data-d="30" aria-pressed="true">30 วัน</button><button type="button" data-d="90" aria-pressed="false">90 วัน</button><button type="button" data-d="0" aria-pressed="false">ทั้งหมด</button></div></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="กราฟแนวโน้มความดัน"></svg></div>
+    <div class="legend"><span>แต่ละแท่ง = ตัวบนถึงตัวล่างของการวัด 1 ครั้ง สีตามระดับ</span><span><i></i>เกณฑ์ความดันสูงเมื่อวัดที่บ้าน 135/85</span></div>
+  </section>
+
+  <section class="hist"><h2>ประวัติ</h2><div id="list"></div></section>
+
+  <section class="card backup" id="backup">
+    <h2>สำรองข้อมูล</h2>
+    <p class="warn" id="bkWarn" hidden></p>
+    <p>ข้อมูลอยู่ในไอโฟนเครื่องนี้เท่านั้น ถ้าลบแอพออกจากหน้าโฮม ล้างข้อมูล Safari หรือเปลี่ยนเครื่อง ข้อมูลจะหาย ควรกด "ส่งออกไฟล์สำรอง" เดือนละครั้ง แล้วเลือกบันทึกลงแอพไฟล์ (iCloud Drive) หรือส่งเข้า LINE/อีเมลตัวเอง</p>
+    <div class="btns"><button type="button" class="pri" id="exp">ส่งออกไฟล์สำรอง (CSV)</button><button type="button" id="impBtn">นำเข้าจากไฟล์</button></div>
+    <input type="file" id="imp" accept=".csv,text/csv,text/plain" hidden>
+    <div class="note" id="bkNote"></div>
+  </section>
+
+  <p class="foot">เกณฑ์การจัดระดับอ้างอิงแนวทางสมาคมความดันโลหิตสูงแห่งประเทศไทย 2562 ใช้ค่าที่สูงกว่าระหว่างตัวบนและตัวล่าง หากวัดที่บ้าน ค่าเฉลี่ยตั้งแต่ 135/85 ขึ้นไปถือว่าสูง แอพนี้ช่วยจดบันทึกเท่านั้น ไม่ใช่การวินิจฉัย ควรปรึกษาแพทย์เมื่อค่าสูงต่อเนื่อง และหากความดันตั้งแต่ 180/110 พร้อมเจ็บหน้าอก ปวดศีรษะรุนแรง แขนขาอ่อนแรง หรือพูดไม่ชัด ให้ไปโรงพยาบาลทันทีหรือโทร 1669</p>
+</div>
+
+<script>
+{
+const CATS=[
+ {n:"เหมาะสม",s:120,d:80,c:"--c0",a:"ความดันอยู่ในระดับเหมาะสม รักษาพฤติกรรมดีๆ นี้ไว้"},
+ {n:"ปกติ",s:130,d:85,c:"--c1",a:"อยู่ในเกณฑ์ปกติ วัดต่อเนื่องเพื่อดูแนวโน้ม"},
+ {n:"สูงกว่าปกติ",s:140,d:90,c:"--c2",a:"เริ่มสูงกว่าปกติ ลดเค็ม ออกกำลังกาย และติดตามใกล้ชิด"},
+ {n:"สูงระดับ 1",s:160,d:100,c:"--c3",a:"ความดันสูงระดับ 1 หากวัดได้ค่านี้บ่อย ควรปรึกษาแพทย์"},
+ {n:"สูงระดับ 2",s:180,d:110,c:"--c4",a:"ความดันสูงระดับ 2 ควรพบแพทย์เพื่อประเมินและรักษา"},
+ {n:"สูงระดับ 3",s:1e9,d:1e9,c:"--c5",a:"สูงมาก นั่งพัก 5 นาทีแล้ววัดซ้ำ หากยังสูงหรือมีอาการผิดปกติ ไปโรงพยาบาลทันที (1669)"}];
+const cat=(s,d)=>{let a=CATS.findIndex(c=>s<c.s),b=CATS.findIndex(c=>d<c.d);return Math.max(a,b)};
+const col=i=>`var(${CATS[i].c})`;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const toLocal=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fDay=t=>new Date(t).toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fShort=t=>new Date(t).toLocaleDateString("th-TH",{day:"numeric",month:"short"});
+const fTime=t=>new Date(t).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})+" น.";
+const period=t=>{const h=new Date(t).getHours();return h<11?"เช้า":h<16?"กลางวัน":"เย็น"};
+
+let shown=20,rows=[],editId=null,range=30,db=null,coll=null,local=false;
+
+$("zones").innerHTML=CATS.map(c=>`<i style="background:var(${c.c})"></i>`).join("");
+$("zl").innerHTML=CATS.map(c=>`<span>${c.n}</span>`).join("");
+$("dt").value=toLocal(Date.now());
+
+function render(){
+  rows.sort((a,b)=>b.t-a.t);
+  $("countline").textContent=rows.length?`บันทึกแล้ว ${rows.length} ครั้ง · ครั้งแรก ${fShort(rows[rows.length-1].t)}`:"ยังไม่มีบันทึก";
+  const L=rows[0];
+  if(L){const k=cat(L.sys,L.dia);
+    $("lastWhen").textContent=`ค่าล่าสุด · ${fDay(L.t)} ${fTime(L.t)}`;
+    $("lastVal").innerHTML=`${L.sys}/${L.dia}<small> mmHg</small>`;
+    $("lastPulse").hidden=!L.pul;$("lastPulse").querySelector("span").textContent=L.pul?`${L.pul} ครั้ง/นาที`:"";
+    $("lastChip").textContent=CATS[k].n;$("lastChip").style.background=col(k);$("lastChip").style.color=k===2?"#2a2000":"#fff";
+    $("ptr").hidden=false;$("ptr").style.left=`${(k+.5)/CATS.length*100}%`;
+    $("advice").textContent=CATS[k].a;
+  }else{$("lastWhen").textContent="ค่าล่าสุด";$("lastVal").innerHTML="–/–<small> mmHg</small>";$("lastPulse").hidden=true;$("lastChip").textContent="ยังไม่มีข้อมูล";$("lastChip").style.background="var(--mute)";$("ptr").hidden=true;$("advice").textContent="กรอกค่าความดันครั้งแรกในช่อง "บันทึกค่าใหม่" ระบบจะจัดระดับและแสดงสีให้อัตโนมัติ"}
+  renderStats();draw();renderList();
+}
+
+function avg(days){const from=Date.now()-days*864e5,r=rows.filter(x=>x.t>=from);if(!r.length)return null;
+  const m=k=>Math.round(r.reduce((s,x)=>s+(x[k]||0),0)/(r.filter(x=>x[k]).length||1));
+  return {s:m("sys"),d:m("dia"),p:m("pul"),n:r.length}}
+function renderStats(){
+  const a7=avg(7),a30=avg(30);
+  const tile=(lab,a)=>`<div class="stat"><b>${a?`${a.s}/${a.d}`:"–"}</b><span>${lab}${a?` · ${a.n} ครั้ง`:""}</span></div>`;
+  let home="–",hl="ยังไม่มีข้อมูล 7 วัน";
+  if(a7){const hi=a7.s>=135||a7.d>=85;home=hi?"สูง":"ไม่สูง";hl=hi?"เฉลี่ย 7 วัน เกิน 135/85":"เฉลี่ย 7 วัน ต่ำกว่า 135/85"}
+  $("stats").innerHTML=tile("เฉลี่ย 7 วัน",a7)+tile("เฉลี่ย 30 วัน",a30)+
+   `<div class="stat"><b>${a30&&a30.p?a30.p:"–"}</b><span>ชีพจรเฉลี่ย 30 วัน</span></div>`+
+   `<div class="stat"><b style="color:${home==="สูง"?"var(--c4)":home==="ไม่สูง"?"var(--c0)":"inherit"}">${home}</b><span>เทียบเกณฑ์วัดที่บ้าน · ${hl}</span></div>`;
+}
+
+const svg=$("chart"),fig=$("fig");
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+  const from=range?Date.now()-range*864e5:-Infinity;
+  const r=rows.filter(x=>x.t>=from).slice().reverse();
+  const m={l:40,r:12,t:14,b:28};
+  if(!r.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">ยังไม่มีข้อมูลในช่วงนี้</text>`;return}
+  let lo=Math.min(60,...r.map(x=>x.dia)),hi=Math.max(160,...r.map(x=>x.sys));lo=Math.floor((lo-5)/20)*20;hi=Math.ceil((hi+5)/20)*20;
+  const y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const t0=r[0].t,t1=r[r.length-1].t,span=Math.max(t1-t0,1);
+  const n=r.length,inner=W-m.l-m.r,pad=Math.min(24,inner/(n+1));
+  const x=t=>n===1?m.l+inner/2:m.l+pad+(t-t0)/span*(inner-2*pad);
+  const bw=Math.max(3,Math.min(10,inner/n*.5));
+  let g="";
+  for(let v=lo;v<=hi;v+=20)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  [135,85].forEach(v=>{if(v>lo&&v<hi)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mute)" stroke-dasharray="5 4"/>`});
+  const ticks=Math.max(2,Math.min(6,Math.floor(inner/90)));
+  if(n>1)for(let i=0;i<ticks;i++){const t=t0+span*i/(ticks-1);g+=`<text x="${x(t)}" y="${H-8}" text-anchor="${i===0?"start":i===ticks-1?"end":"middle"}">${fShort(t)}</text>`}
+  else g+=`<text x="${x(t0)}" y="${H-8}" text-anchor="middle">${fShort(t0)}</text>`;
+  g+=r.map(p=>{const k=cat(p.sys,p.dia),c=col(k),X=x(p.t);
+    return `<g><title>${fShort(p.t)} ${fTime(p.t)} — ${p.sys}/${p.dia} ${CATS[k].n}</title><line x1="${X}" x2="${X}" y1="${y(p.sys)}" y2="${y(p.dia)}" stroke="${c}" stroke-width="${bw}" stroke-linecap="round" opacity=".9"/></g>`}).join("");
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+$("range").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;range=+b.dataset.d;[...$("range").children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+
+function renderList(){
+  if(!rows.length){$("list").innerHTML=`<div class="empty">ยังไม่มีประวัติ ลองวัดความดันหลังนั่งพัก 5 นาที แล้วบันทึกค่าแรกได้เลย<br>แนะนำวัดเช้าและเย็น ครั้งละ 2 รอบ ห่างกัน 1 นาที</div>`;return}
+  let h="",last="";
+  rows.slice(0,shown).forEach(p=>{const d=fDay(p.t);if(d!==last){h+=`<div class="day">${esc(d)}</div>`;last=d}
+    const k=cat(p.sys,p.dia);
+    h+=`<div class="row" data-id="${esc(p.id)}"><div class="bar" style="background:${col(k)}"></div><div class="v">${p.sys}/${p.dia}</div>
+    <div class="meta"><b>${esc(CATS[k].n)}</b> · ${esc(fTime(p.t))} (${period(p.t)})${p.pul?` · ชีพจร ${p.pul}`:""}${p.note?`<br>${esc(p.note)}`:""}</div>
+    <div class="act"><button type="button" data-a="edit">แก้ไข</button><button type="button" class="del" data-a="del">ลบ</button></div></div>`});
+  if(rows.length>shown)h+=`<button type="button" class="more" id="more">ดูเพิ่มอีก ${Math.min(20,rows.length-shown)} รายการ</button>`;
+  $("list").innerHTML=h;
+  const mb=$("more");if(mb)mb.onclick=()=>{shown+=20;renderList()};
+}
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||!b.closest(".row"))return;const id=b.closest(".row").dataset.id,p=rows.find(x=>x.id===id);if(!p)return;
+  if(b.dataset.a==="edit"){editId=id;$("sys").value=p.sys;$("dia").value=p.dia;$("pul").value=p.pul||"";$("dt").value=toLocal(p.t);$("note").value=p.note||"";
+    $("formTitle").textContent="แก้ไขบันทึก";$("save").textContent="บันทึกการแก้ไข";$("cancel").hidden=false;$("f").scrollIntoView({behavior:"smooth",block:"center"});$("sys").focus({preventScroll:true})}
+  if(b.dataset.a==="del"){
+    if(b.dataset.sure){await remove(id)}else{b.dataset.sure=1;b.textContent="ยืนยันลบ";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ลบ"}},3500)}}
+});
+
+function resetForm(){editId=null;$("f").reset();$("dt").value=toLocal(Date.now());$("formTitle").textContent="บันทึกค่าใหม่";$("save").textContent="บันทึก";$("cancel").hidden=true;$("err").textContent=""}
+$("cancel").onclick=resetForm;
+["sys","dia","pul"].forEach((k,i,a)=>$(k).addEventListener("input",e=>{const v=e.target.value=e.target.value.replace(/\D/g,"");if(v.length===3||(v.length===2&&!"12".includes(v[0]))){const n=a[i+1];if(n)$(n).focus()}}));
+$("f").addEventListener("submit",async e=>{e.preventDefault();
+  const s=+$("sys").value,d=+$("dia").value,p=$("pul").value?+$("pul").value:0,t=new Date($("dt").value).getTime();
+  if(!(s>=60&&s<=260))return $("err").textContent="ตัวบนควรอยู่ระหว่าง 60–260";
+  if(!(d>=30&&d<=160))return $("err").textContent="ตัวล่างควรอยู่ระหว่าง 30–160";
+  if(d>=s)return $("err").textContent="ตัวล่างต้องน้อยกว่าตัวบน ลองตรวจสอบอีกครั้ง";
+  if(p&&!(p>=30&&p<=220))return $("err").textContent="ชีพจรควรอยู่ระหว่าง 30–220";
+  if(!t)return $("err").textContent="กรุณาเลือกวันและเวลา";
+  const rec={sys:s,dia:d,pul:p,t,note:$("note").value.trim().slice(0,120)};
+  $("save").disabled=true;$("save").textContent="กำลังบันทึก…";
+  try{await put(editId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),rec);resetForm()}
+  catch(x){$("err").textContent="บันทึกไม่สำเร็จ ลองอีกครั้ง"}
+  $("save").disabled=false;if(!editId)$("save").textContent="บันทึก";else $("save").textContent="บันทึกการแก้ไข";
+});
+
+/* storage: in this device (localStorage) */
+const KEY="bp-rows-v1",BK="bp-last-backup";
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+function load(){try{const a=JSON.parse(ls.get(KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&x.id&&x.t&&x.sys&&x.dia):[]}catch(e){return[]}}
+function persist(){if(!ls.set(KEY,JSON.stringify(rows)))throw new Error("save")}
+async function put(id,rec){const r={id,...rec};const i=rows.findIndex(x=>x.id===id);const old=rows.slice();if(i>=0)rows[i]=r;else rows.push(r);
+  try{persist()}catch(e){rows=old;throw e}render();bkStatus()}
+async function remove(id){rows=rows.filter(x=>x.id!==id);try{persist()}catch(e){$("err").textContent="ลบไม่สำเร็จ ลองอีกครั้ง"}render();bkStatus()}
+function toast(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+
+/* CSV: วันที่,เวลา,ตัวบน,ตัวล่าง,ชีพจร,ระดับ,หมายเหตุ,id (ตรงกับแอพเดิมและ Google Sheets) */
+const HEAD=["วันที่","เวลา","ตัวบน","ตัวล่าง","ชีพจร","ระดับ","หมายเหตุ","id"];
+const q=v=>{v=String(v??"");return /[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+function toCSV(){return "﻿"+[HEAD,...rows.slice().sort((a,b)=>a.t-b.t).map(p=>{const d=new Date(p.t);
+  return [`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,`${pad(d.getHours())}:${pad(d.getMinutes())}`,p.sys,p.dia,p.pul||"",CATS[cat(p.sys,p.dia)].n,p.note||"",p.id]})].map(r=>r.map(q).join(",")).join("\r\n")}
+function parseCSV(txt){const out=[];let row=[],f="",inq=false;txt=txt.replace(/^﻿/,"");
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(inq){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else inq=false}else f+=c}
+    else if(c==='"')inq=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(f);out.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+function parseDate(ds,ts){ds=String(ds).trim();let y,m,d,mm;
+  if(mm=ds.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)){y=+mm[1];m=+mm[2];d=+mm[3]}
+  else if(mm=ds.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)){d=+mm[1];m=+mm[2];y=+mm[3]}else return 0;
+  if(y>2400)y-=543;const tm=String(ts).match(/(\d{1,2})[:.](\d{2})/);
+  const t=new Date(y,m-1,d,tm?+tm[1]:0,tm?+tm[2]:0).getTime();return isNaN(t)?0:t}
+function importCSV(txt){const data=parseCSV(txt).filter(r=>r.some(c=>c.trim()));
+  if(data.length&&!/^\d/.test(String(data[0][2]||"").trim()))data.shift();
+  let add=0,skip=0;const key=p=>`${p.t}|${p.sys}|${p.dia}`,have=new Set(rows.map(key)),ids=new Set(rows.map(x=>x.id));
+  for(const r of data){const t=parseDate(r[0],r[1]),s=+r[2],d=+r[3],p=+r[4]||0;
+    if(!t||!(s>=40&&s<=300)||!(d>=20&&d<=200)){skip++;continue}
+    let id=String(r[7]||"").trim();if(!id||ids.has(id))id="r"+t.toString(36)+Math.random().toString(36).slice(2,6);
+    const rec={id,t,sys:s,dia:d,pul:p,note:String(r[6]||"").slice(0,120)};
+    if(have.has(key(rec))){skip++;continue}have.add(key(rec));ids.add(id);rows.push(rec);add++}
+  return {add,skip}}
+
+async function exportCSV(){
+  if(!rows.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  const d=new Date(),name=`blood-pressure-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.csv`;
+  const blob=new Blob([toCSV()],{type:"text/csv"});let ok=false;
+  try{const file=new File([blob],name,{type:"text/csv"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"ไฟล์สำรองบันทึกความดัน"});ok=true}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  if(!ok){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);ok=true}
+  ls.set(BK,String(Date.now()));bkStatus();toast("ส่งออกไฟล์สำรองแล้ว");
+}
+function bkStatus(){const last=+ls.get(BK)||0,days=last?Math.floor((Date.now()-last)/864e5):null;
+  $("bkNote").textContent=last?`สำรองล่าสุด ${fDay(last)}`:"ยังไม่เคยสำรองข้อมูล";
+  const w=rows.length>=5&&(days===null||days>=30);$("bkWarn").hidden=!w;
+  if(w)$("bkWarn").textContent=days===null?`มีบันทึก ${rows.length} ครั้งแล้ว แต่ยังไม่เคยสำรอง แนะนำให้กดส่งออกไฟล์สำรองตอนนี้`:`ไม่ได้สำรองข้อมูลมา ${days} วันแล้ว แนะนำให้กดส่งออกไฟล์สำรองตอนนี้`}
+$("exp").onclick=exportCSV;
+$("impBtn").onclick=()=>$("imp").click();
+$("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const old=rows.slice(),r=importCSV(await f.text());
+    try{persist()}catch(x){rows=old;throw x}render();bkStatus();
+    toast(r.add?`นำเข้าแล้ว ${r.add} รายการ${r.skip?` (ข้าม ${r.skip} รายการที่ซ้ำหรืออ่านไม่ได้)`:""}`:"ไม่มีรายการใหม่ในไฟล์นี้")}
+  catch(x){toast("อ่านไฟล์ไม่สำเร็จ ต้องเป็นไฟล์ CSV ที่ส่งออกจากแอพนี้")}};
+
+/* install hint for iPhone */
+const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const shareIco=`<svg class="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>`;
+if(ios&&!standalone&&ls.get("bp-hide-install")!=="1"){
+  const other=/CriOS|FxiOS|EdgiOS|Line\//i.test(navigator.userAgent);
+  $("installText").innerHTML=other?`<b>ติดตั้งเป็นแอพ:</b> คัดลอกลิงก์นี้ไปเปิดใน <b>Safari</b> แล้วกดปุ่มแชร์ ${shareIco} เลือก "เพิ่มไปยังหน้าจอโฮม"`
+    :`<b>ติดตั้งเป็นแอพ:</b> กดปุ่มแชร์ ${shareIco} ด้านล่างของ Safari แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> จากนั้นเปิดแอพจากไอคอนรูปหัวใจทุกครั้ง`;
+  $("install").hidden=false;
+  if(!other&&!rows.length)$("installText").insertAdjacentHTML("beforeend","<br>ข้อมูลที่บันทึกใน Safari กับในแอพบนหน้าโฮมเป็นคนละที่กัน ติดตั้งก่อนแล้วค่อยเริ่มบันทึก");
+}
+$("installX").onclick=()=>{$("install").hidden=true;ls.set("bp-hide-install","1")};
+
+rows=load();render();bkStatus();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
