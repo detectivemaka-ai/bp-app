@@ -203,7 +203,7 @@ function render(){
     $("lastChip").textContent=CATS[k].n;$("lastChip").style.background=col(k);$("lastChip").style.color=k===2?"#2a2000":"#fff";
     $("ptr").hidden=false;$("ptr").style.left=`${(k+.5)/CATS.length*100}%`;
     $("advice").textContent=CATS[k].a;
-  }else{$("lastWhen").textContent="ค่าล่าสุด";$("lastVal").innerHTML="–/–<small> mmHg</small>";$("lastPulse").hidden=true;$("lastChip").textContent="ยังไม่มีข้อมูล";$("lastChip").style.background="var(--mute)";$("ptr").hidden=true;$("advice").textContent="กรอกค่าความดันครั้งแรกในช่อง "บันทึกค่าใหม่" ระบบจะจัดระดับและแสดงสีให้อัตโนมัติ"}
+  }else{$("lastWhen").textContent="ค่าล่าสุด";$("lastVal").innerHTML="–/–<small> mmHg</small>";$("lastPulse").hidden=true;$("lastChip").textContent="ยังไม่มีข้อมูล";$("lastChip").style.background="var(--mute)";$("ptr").hidden=true;$("advice").textContent="กรอกค่าความดันครั้งแรกในช่อง \"บันทึกค่าใหม่\" ระบบจะจัดระดับและแสดงสีให้อัตโนมัติ"}
   renderStats();draw();renderList();
 }
 
