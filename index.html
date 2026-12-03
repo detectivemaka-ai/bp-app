@@ -109,6 +109,20 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transpar
 .install button{min-height:36px;padding:4px 12px;font-size:14px;margin-left:auto;flex:none}
 .share{display:inline-block;vertical-align:-3px}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9;max-width:calc(100% - 32px);text-align:center}
+.top .rbtn{display:inline-flex;align-items:center;gap:8px;background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.rmodal{position:fixed;inset:0;z-index:8;background:rgba(10,6,12,.5);display:flex;align-items:flex-end;justify-content:center}
+.rmodal[hidden]{display:none!important}
+.rsheet{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:94dvh;border-radius:22px 22px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px}
+@media(min-width:640px){.rmodal{align-items:center}.rsheet{border-radius:22px;max-height:92vh}}
+.rsheet>*{flex:none}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rsheet .seg button{flex:1}
+.rpv{min-height:180px;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rpv img{width:100%;display:block;-webkit-touch-callout:default}
+.rpv img[hidden]{display:none}
+.rmsg{color:var(--mute);font-size:15px;padding:24px;text-align:center}
+.rsheet .rhint{font-size:13.5px;color:var(--mute);margin:0}
+.rtoast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:9;max-width:calc(100% - 32px);text-align:center}
 </style>
 </head>
 <body>
@@ -117,6 +131,7 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transpar
   <div class="install" id="install" hidden><div id="installText"></div><button type="button" id="installX" aria-label="ปิด">ปิด</button></div>
   <div class="top">
     <div><h1>บันทึกความดัน</h1><div class="sub" id="countline">ยังไม่มีบันทึก</div></div>
+    <button type="button" class="rbtn" id="repBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 3 2-2 3 3"/><circle cx="9" cy="8.5" r="1.3"/></svg>รายงานรูปภาพ</button>
   </div>
 
   <div class="grid">
@@ -163,15 +178,26 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transpar
     <div class="note" id="bkNote"></div>
   </section>
 
-  <p class="foot">เกณฑ์การจัดระดับอ้างอิงแนวทางสมาคมความดันโลหิตสูงแห่งประเทศไทย 2562 ใช้ค่าที่สูงกว่าระหว่างตัวบนและตัวล่าง หากวัดที่บ้าน ค่าเฉลี่ยตั้งแต่ 135/85 ขึ้นไปถือว่าสูง แอพนี้ช่วยจดบันทึกเท่านั้น ไม่ใช่การวินิจฉัย ควรปรึกษาแพทย์เมื่อค่าสูงต่อเนื่อง และหากความดันตั้งแต่ 180/110 พร้อมเจ็บหน้าอก ปวดศีรษะรุนแรง แขนขาอ่อนแรง หรือพูดไม่ชัด ให้ไปโรงพยาบาลทันทีหรือโทร 1669</p>
+  <p class="foot">เกณฑ์การจัดระดับอ้างอิงแนวทางสมาคมความดันโลหิตสูงแห่งประเทศไทย 2562 ปรับให้ตัวบนไม่เกิน 130 (และตัวล่างต่ำกว่า 85) เป็นปกติ ตัวบน 131–139 หรือตัวล่าง 85–89 เป็นค่อนข้างสูง ใช้ค่าที่สูงกว่าระหว่างตัวบนและตัวล่าง หากวัดที่บ้าน ค่าเฉลี่ยตั้งแต่ 135/85 ขึ้นไปถือว่าสูง แอพนี้ช่วยจดบันทึกเท่านั้น ไม่ใช่การวินิจฉัย ควรปรึกษาแพทย์เมื่อค่าสูงต่อเนื่อง และหากความดันตั้งแต่ 180/110 พร้อมเจ็บหน้าอก ปวดศีรษะรุนแรง แขนขาอ่อนแรง หรือพูดไม่ชัด ให้ไปโรงพยาบาลทันทีหรือโทร 1669</p>
+</div>
+
+<div class="rmodal" id="rep" hidden role="dialog" aria-modal="true" aria-labelledby="repT">
+  <div class="rsheet">
+    <div class="rhead"><h2 id="repT" style="margin:0">รายงานรูปภาพ</h2><button type="button" id="repX">ปิด</button></div>
+    <div class="seg" id="repRange"><button type="button" data-d="7" aria-pressed="false">7 วัน</button><button type="button" data-d="30" aria-pressed="true">30 วัน</button><button type="button" data-d="90" aria-pressed="false">90 วัน</button><button type="button" data-d="0" aria-pressed="false">ทั้งหมด</button></div>
+    <label>ชื่อบนรายงาน (ไม่ใส่ก็ได้)<input id="repName" maxlength="40" placeholder="เช่น คุณสมศรี ใจดี" autocomplete="off"></label>
+    <div class="btns"><button type="button" class="pri" id="repShare" disabled>บันทึกรูป / แชร์</button></div>
+    <p class="rhint" id="repHint">กด "บันทึกรูป / แชร์" แล้วเลือก "บันทึกภาพ" เพื่อเก็บลงแอพรูปภาพ หรือส่งเข้า LINE ให้หมอ/ลูกหลานได้เลย (กดค้างที่รูปตัวอย่างก็บันทึกได้)</p>
+    <div class="rpv"><img id="repImg" alt="ตัวอย่างรายงานความดัน" hidden><div class="rmsg" id="repMsg">กำลังสร้างรูป…</div></div>
+  </div>
 </div>
 
 <script>
 {
 const CATS=[
  {n:"เหมาะสม",s:120,d:80,c:"--c0",a:"ความดันอยู่ในระดับเหมาะสม รักษาพฤติกรรมดีๆ นี้ไว้"},
- {n:"ปกติ",s:130,d:85,c:"--c1",a:"อยู่ในเกณฑ์ปกติ วัดต่อเนื่องเพื่อดูแนวโน้ม"},
- {n:"สูงกว่าปกติ",s:140,d:90,c:"--c2",a:"เริ่มสูงกว่าปกติ ลดเค็ม ออกกำลังกาย และติดตามใกล้ชิด"},
+ {n:"ปกติ",s:131,d:85,c:"--c1",a:"อยู่ในเกณฑ์ปกติ วัดต่อเนื่องเพื่อดูแนวโน้ม"},
+ {n:"ค่อนข้างสูง",s:140,d:90,c:"--c2",a:"ค่อนข้างสูง ลดเค็ม ออกกำลังกาย และติดตามใกล้ชิด"},
  {n:"สูงระดับ 1",s:160,d:100,c:"--c3",a:"ความดันสูงระดับ 1 หากวัดได้ค่านี้บ่อย ควรปรึกษาแพทย์"},
  {n:"สูงระดับ 2",s:180,d:110,c:"--c4",a:"ความดันสูงระดับ 2 ควรพบแพทย์เพื่อประเมินและรักษา"},
  {n:"สูงระดับ 3",s:1e9,d:1e9,c:"--c5",a:"สูงมาก นั่งพัก 5 นาทีแล้ววัดซ้ำ หากยังสูงหรือมีอาการผิดปกติ ไปโรงพยาบาลทันที (1669)"}];
@@ -340,6 +366,196 @@ $("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
     try{persist()}catch(x){rows=old;throw x}render();bkStatus();
     toast(r.add?`นำเข้าแล้ว ${r.add} รายการ${r.skip?` (ข้าม ${r.skip} รายการที่ซ้ำหรืออ่านไม่ได้)`:""}`:"ไม่มีรายการใหม่ในไฟล์นี้")}
   catch(x){toast("อ่านไฟล์ไม่สำเร็จ ต้องเป็นไฟล์ CSV ที่ส่งออกจากแอพนี้")}};
+
+/* report image: draws a shareable PNG summary on a canvas (always light colours, for sending to a doctor) */
+const RC={bg:"#ffffff",ink:"#1d1820",mute:"#6b6370",line:"#e7e2e8",panel:"#faf7f9",acc:"#c2153f",accbg:"#fbe7ec",c:["#1f9d55","#5aa832","#d29a00","#e2701b","#d23b2a","#8e1030"]};
+const DF='Anuphan,"IBM Plex Sans Thai",sans-serif',TF='"IBM Plex Sans Thai",system-ui,sans-serif';
+const HEART="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.5h2c.8-1.3 2.3-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z";
+const fDate=t=>new Date(t).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+const fRow=t=>new Date(t).toLocaleDateString("th-TH",{weekday:"short",day:"numeric",month:"short",year:"2-digit"});
+const fHM=t=>{const d=new Date(t);return `${pad(d.getHours())}:${pad(d.getMinutes())} น.`};
+const REP_ROWS=15;
+
+function repData(days){
+  const now=Date.now(),from=days?now-days*864e5:-Infinity;
+  const r=rows.filter(x=>x.t>=from).sort((a,b)=>a.t-b.t);
+  if(!r.length)return null;
+  const mean=(a,k)=>{const v=a.filter(x=>x[k]);return v.length?Math.round(v.reduce((s,x)=>s+x[k],0)/v.length):0};
+  const A=a=>a.length?{s:mean(a,"sys"),d:mean(a,"dia"),n:a.length}:null;
+  const hr=t=>new Date(t).getHours();
+  return {r,days,now,t0:days?from:r[0].t,t1:days?now:r[r.length-1].t,all:A(r),p:mean(r,"pul"),
+    am:A(r.filter(x=>hr(x.t)<11)),pm:A(r.filter(x=>hr(x.t)>=16)),
+    hi:r.reduce((m,x)=>x.sys>m.sys||(x.sys===m.sys&&x.dia>m.dia)?x:m),
+    counts:CATS.map((_,i)=>r.filter(x=>cat(x.sys,x.dia)===i).length)};
+}
+
+function paint(c,D,name,W){
+  const P=64,IN=W-2*P,C=RC;
+  c.textBaseline="alphabetic";
+  const T=(s,x,y,font,color,align)=>{c.font=font;c.fillStyle=color;c.textAlign=align||"left";c.fillText(s,x,y);return c.measureText(s).width};
+  const fit=(s,w)=>{s=String(s);if(c.measureText(s).width<=w)return s;while(s.length&&c.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"};
+  const box=(x,y,w,h,r,fill,stroke)=>{c.beginPath();
+    if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+    if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
+  const H2=(s,y)=>T(s,P,y,`600 34px ${DF}`,C.ink);
+  const ink=k=>k===2?"#2a2000":"#fff";
+
+  c.fillStyle=C.bg;c.fillRect(0,0,W,20000);
+  c.fillStyle=C.acc;c.fillRect(0,0,W,14);
+
+  /* header */
+  let y=14+P;
+  c.save();c.translate(W-P-64,y-14);c.scale(64/24,64/24);c.fillStyle=C.acc;c.fill(new Path2D(HEART));c.restore();
+  T("รายงานความดันโลหิต",P,y+16,`600 26px ${TF}`,C.acc);
+  y+=84;c.font=`700 58px ${DF}`;T(fit(name||"บันทึกความดันที่บ้าน",IN-90),P,y,`700 58px ${DF}`,C.ink);
+  y+=50;
+  const rl=D.days?`${D.days} วันล่าสุด · ${fDate(D.t0)} – ${fDate(D.t1)}`:`ทั้งหมด · ${fDate(D.t0)} – ${fDate(D.t1)}`;
+  T(`${rl} · วัด ${D.r.length} ครั้ง`,P,y,`400 26px ${TF}`,C.mute);
+  y+=40;
+
+  /* average card */
+  const k=cat(D.all.s,D.all.d),kc=C.c[k],ch=292;
+  box(P,y,IN,ch,28,C.panel,C.line);
+  box(P+30,y+34,8,ch-68,4,kc);
+  T("ค่าเฉลี่ยตลอดช่วงนี้",P+64,y+68,`500 26px ${TF}`,C.mute);
+  const bw=T(`${D.all.s}/${D.all.d}`,P+58,y+186,`700 124px ${DF}`,C.ink);
+  T("mmHg",P+58+bw+14,y+186,`600 34px ${DF}`,C.mute);
+  c.font=`600 28px ${TF}`;const cw=c.measureText(CATS[k].n).width+52;
+  box(P+64,y+212,cw,50,25,kc);T(CATS[k].n,P+64+26,y+247,`600 28px ${TF}`,ink(k));
+  const hiH=D.all.s>=135||D.all.d>=85;
+  let vx=P+64+cw+22;vx+=T("เทียบเกณฑ์วัดที่บ้าน 135/85: ",vx,y+246,`400 25px ${TF}`,C.mute);
+  T(hiH?"สูงกว่าเกณฑ์":"ไม่เกินเกณฑ์",vx,y+246,`600 25px ${TF}`,hiH?C.c[4]:C.c[0]);
+  y+=ch+44;
+
+  /* stat tiles */
+  const tiles=[
+    [D.am?`${D.am.s}/${D.am.d}`:"–",`เฉลี่ยช่วงเช้า${D.am?` · ${D.am.n} ครั้ง`:""}`],
+    [D.pm?`${D.pm.s}/${D.pm.d}`:"–",`เฉลี่ยช่วงเย็น${D.pm?` · ${D.pm.n} ครั้ง`:""}`],
+    [`${D.hi.sys}/${D.hi.dia}`,`สูงสุด · ${fShort(D.hi.t)}`],
+    [D.p?String(D.p):"–","ชีพจรเฉลี่ย ครั้ง/นาที"]];
+  const tw=(IN-3*24)/4;
+  tiles.forEach(([v,l],i)=>{const x=P+i*(tw+24);c.fillStyle=C.ink;c.fillRect(x,y,tw,3);
+    c.font=`700 42px ${DF}`;T(fit(v,tw),x,y+58,`700 42px ${DF}`,C.ink);c.font=`400 21px ${TF}`;T(fit(l,tw),x,y+92,`400 21px ${TF}`,C.mute)});
+  y+=110;
+
+  /* category share */
+  y+=56;H2("สัดส่วนตามระดับความดัน",y);y+=26;
+  const tot=D.r.length;
+  c.save();box(P,y,IN,30,15);c.clip();let bx=P;
+  D.counts.forEach((n,i)=>{if(!n)return;const w=n/tot*IN;c.fillStyle=C.c[i];c.fillRect(bx,y,w+.5,30);bx+=w});
+  c.restore();
+  // thin white separators
+  bx=P;D.counts.forEach(n=>{if(!n)return;bx+=n/tot*IN;if(bx<P+IN-1){c.fillStyle=C.bg;c.fillRect(bx-1.5,y,3,30)}});
+  y+=30+44;
+  const items=D.counts.map((n,i)=>({n,i})).filter(o=>o.n),cwid=IN/3;
+  items.forEach((o,j)=>{const x=P+(j%3)*cwid,yy=y+Math.floor(j/3)*42;
+    c.beginPath();c.arc(x+10,yy-9,10,0,7);c.fillStyle=C.c[o.i];c.fill();
+    const w=T(CATS[o.i].n,x+30,yy,`600 23px ${TF}`,C.ink);
+    T(` ${o.n} ครั้ง (${Math.round(o.n/tot*100)}%)`,x+30+w,yy,`400 23px ${TF}`,C.mute)});
+  y+=Math.ceil(items.length/3)*42-10;
+
+  /* trend chart */
+  y+=62;H2("แนวโน้ม",y);
+  c.strokeStyle=C.mute;c.lineWidth=2;c.setLineDash([8,6]);c.beginPath();c.moveTo(W-P-250,y-9);c.lineTo(W-P-214,y-9);c.stroke();c.setLineDash([]);
+  T("เกณฑ์วัดที่บ้าน 135/85",W-P,y,`400 21px ${TF}`,C.mute,"right");
+  y+=28;
+  const r=D.r,GH=380,gx0=P+52,gx1=W-P-6,gy0=y+12,gy1=y+GH-42;
+  let lo=Math.min(60,...r.map(x=>x.dia)),hi=Math.max(160,...r.map(x=>x.sys));lo=Math.floor((lo-5)/20)*20;hi=Math.ceil((hi+5)/20)*20;
+  const Y=v=>gy0+(hi-v)/(hi-lo)*(gy1-gy0);
+  const t0=D.t0,t1=Math.max(D.t1,t0+1),n=r.length,inner=gx1-gx0,gp=Math.min(26,inner/(n+1));
+  const X=t=>n===1&&!D.days?gx0+inner/2:gx0+gp+(t-t0)/(t1-t0)*(inner-2*gp);
+  c.lineWidth=1.5;
+  for(let v=lo;v<=hi;v+=20){c.strokeStyle=C.line;c.beginPath();c.moveTo(gx0,Y(v));c.lineTo(gx1,Y(v));c.stroke();T(String(v),gx0-12,Y(v)+7,`400 20px ${TF}`,C.mute,"right")}
+  c.strokeStyle=C.mute;c.lineWidth=2;c.setLineDash([8,6]);
+  [135,85].forEach(v=>{if(v>lo&&v<hi){c.beginPath();c.moveTo(gx0,Y(v));c.lineTo(gx1,Y(v));c.stroke()}});c.setLineDash([]);
+  const ticks=Math.max(2,Math.min(6,Math.floor(inner/150)));
+  if(D.days||n>1)for(let i=0;i<ticks;i++){const t=t0+(t1-t0)*i/(ticks-1);T(fShort(t),X(t),gy1+34,`400 20px ${TF}`,C.mute,i===0?"left":i===ticks-1?"right":"center")}
+  else T(fShort(t0),X(t0),gy1+34,`400 20px ${TF}`,C.mute,"center");
+  const lw=Math.max(4,Math.min(16,inner/n*.5));
+  c.lineCap="round";c.lineWidth=lw;
+  r.forEach(p=>{const x=X(p.t);c.strokeStyle=C.c[cat(p.sys,p.dia)];c.beginPath();c.moveTo(x,Y(p.sys));c.lineTo(x,Y(p.dia));c.stroke()});
+  c.lineCap="butt";
+  y+=GH+30;
+  T("แต่ละแท่ง = ตัวบนถึงตัวล่างของการวัด 1 ครั้ง สีตามระดับ",P,y,`400 20px ${TF}`,C.mute);
+
+  /* table */
+  const N=Math.min(r.length,REP_ROWS),list=r.slice(-N).reverse();
+  y+=66;H2(N<r.length?`บันทึกล่าสุด ${N} ครั้ง`:`บันทึกทั้งหมด ${N} ครั้ง`,y);y+=22;
+  const cx=[P+26,P+330,P+520,P+640];
+  box(P,y,IN,48,12,C.panel);
+  ["วันที่ / เวลา","ความดัน","ชีพจร","ระดับ / หมายเหตุ"].forEach((s,i)=>T(s,cx[i],y+32,`500 20px ${TF}`,C.mute));
+  y+=48;
+  list.forEach(p=>{const kk=cat(p.sys,p.dia);
+    box(P+4,y+16,6,54,3,C.c[kk]);
+    T(fRow(p.t),cx[0],y+38,`500 25px ${TF}`,C.ink);
+    T(`${fHM(p.t)} · ${period(p.t)}`,cx[0],y+68,`400 21px ${TF}`,C.mute);
+    T(`${p.sys}/${p.dia}`,cx[1],y+58,`600 40px ${DF}`,C.ink);
+    T(p.pul?String(p.pul):"–",cx[2],y+56,`500 30px ${DF}`,p.pul?C.ink:C.mute);
+    const ly=p.note?y+38:y+52;
+    c.beginPath();c.arc(cx[3]+8,ly-8,8,0,7);c.fillStyle=C.c[kk];c.fill();
+    T(CATS[kk].n,cx[3]+24,ly,`600 23px ${TF}`,C.ink);
+    if(p.note){c.font=`400 20px ${TF}`;T(fit(p.note,W-P-cx[3]-8),cx[3],y+68,`400 20px ${TF}`,C.mute)}
+    c.fillStyle=C.line;c.fillRect(P,y+85,IN,1.5);
+    y+=86});
+  if(N<r.length){y+=38;T(`แสดง ${N} ครั้งล่าสุด จากทั้งหมด ${r.length} ครั้งในช่วงนี้ (ค่าเฉลี่ยและกราฟคิดจากทุกครั้ง)`,P,y,`400 20px ${TF}`,C.mute)}
+
+  /* footer */
+  y+=50;c.fillStyle=C.line;c.fillRect(P,y,IN,2);y+=42;
+  T("เกณฑ์อ้างอิงสมาคมความดันโลหิตสูงฯ 2562 · ปกติ ≤130/84 · ค่อนข้างสูง 131–139 หรือ 85–89",P,y,`400 20px ${TF}`,C.mute);
+  y+=32;
+  T("ใช้ประกอบการพบแพทย์ ไม่ใช่การวินิจฉัย",P,y,`400 20px ${TF}`,C.mute);
+  T(`สร้างเมื่อ ${fDate(D.now)} ${fHM(D.now)}`,W-P,y,`400 20px ${TF}`,C.mute,"right");
+  return y+P-12;
+}
+
+async function makeReport(days,name){
+  const D=repData(days);if(!D)return null;
+  try{if(document.fonts&&document.fonts.load)await Promise.race([
+    Promise.all(["700 58px Anuphan","600 34px Anuphan",'400 24px "IBM Plex Sans Thai"','500 24px "IBM Plex Sans Thai"','600 24px "IBM Plex Sans Thai"'].map(f=>document.fonts.load(f,"ความดันโลหิต 0123456789/–"))),
+    new Promise(r=>setTimeout(r,3000))])}catch(e){}
+  const W=1080,S=2,m=document.createElement("canvas");m.width=m.height=1;
+  const H=Math.ceil(paint(m.getContext("2d"),D,name,W));
+  const cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
+  const c=cv.getContext("2d");c.scale(S,S);paint(c,D,name,W);
+  return cv;
+}
+
+let repDays=30,repBlob=null,repURL=null,repTok=0,repTimer=0;
+const rtoast=m=>{const t=document.createElement("div");t.className="rtoast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const rls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+async function repBuild(){
+  const tok=++repTok;$("repShare").disabled=true;repBlob=null;$("repMsg").textContent="กำลังสร้างรูป…";$("repMsg").hidden=false;$("repImg").hidden=true;
+  let cv=null;try{cv=await makeReport(repDays,$("repName").value.trim())}catch(e){}
+  if(tok!==repTok)return;
+  if(!cv){$("repMsg").textContent=rows.length?"ช่วงนี้ยังไม่มีบันทึก ลองเลือกช่วงที่ยาวขึ้น":"ยังไม่มีบันทึก";return}
+  const blob=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});
+  cv.width=cv.height=0;
+  if(tok!==repTok)return;
+  if(!blob){$("repMsg").textContent="สร้างรูปไม่สำเร็จ ลองอีกครั้ง";return}
+  repBlob=blob;if(repURL)URL.revokeObjectURL(repURL);repURL=URL.createObjectURL(blob);
+  $("repImg").src=repURL;$("repImg").hidden=false;$("repMsg").hidden=true;$("repShare").disabled=false;
+}
+function repOpen(){
+  if(!rows.length){rtoast("ยังไม่มีบันทึก ลองบันทึกค่าความดันก่อนนะ");return}
+  repDays=typeof range==="number"?range:30;
+  [...$("repRange").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===repDays));
+  $("repName").value=rls.get("bp-report-name")||"";
+  $("rep").hidden=false;document.documentElement.style.overflow="hidden";$("repX").focus({preventScroll:true});repBuild();
+}
+function repClose(){$("rep").hidden=true;document.documentElement.style.overflow="";repTok++;$("repBtn").focus({preventScroll:true})}
+$("repBtn").onclick=repOpen;$("repX").onclick=repClose;
+$("rep").addEventListener("click",e=>{if(e.target===$("rep"))repClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("rep").hidden)repClose()});
+$("repRange").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;repDays=+b.dataset.d;[...$("repRange").children].forEach(x=>x.setAttribute("aria-pressed",x===b));repBuild()});
+$("repName").addEventListener("input",()=>{clearTimeout(repTimer);repTimer=setTimeout(()=>{rls.set("bp-report-name",$("repName").value.trim());repBuild()},500)});
+$("repShare").onclick=async()=>{
+  if(!repBlob)return;const d=new Date(),fn=`blood-pressure-report-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.png`;
+  try{const file=new File([repBlob],fn,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
+  catch(e){if(e&&e.name==="AbortError")return}
+  try{const a=document.createElement("a");a.href=repURL;a.download=fn;document.body.appendChild(a);a.click();a.remove();rtoast("ดาวน์โหลดรูปรายงานแล้ว")}
+  catch(e){rtoast("กดค้างที่รูปตัวอย่างแล้วเลือกบันทึกภาพ")}
+};
 
 /* install hint for iPhone */
 const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
